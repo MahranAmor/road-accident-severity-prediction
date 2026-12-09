@@ -2,6 +2,30 @@
 
 Projet de Machine Learning pour prédire la gravité des accidents de la route en France (données 2022).
 
+## 🌍 At a glance (English)
+
+Predicts whether a road accident in France is **severe** (someone killed or hospitalised) from what is known
+at the scene: time, weather, light, road type, number and type of vehicles, people involved.
+Data: the 2022 ONISR open data, **55,302 accidents**, of which **14 % are severe**.
+
+| | Plain XGBoost | Recall-tuned XGBoost (kept) |
+|---|---|---|
+| Accuracy | **0.894** | 0.828 |
+| Recall (severe) | 0.453 | **0.816** |
+| Precision (severe) | 0.690 | 0.440 |
+| F1 (severe) | 0.547 | **0.571** |
+| ROC-AUC | – | 0.893 |
+
+*Held-out test set of 11,061 accidents (80/20 split), 8 features chosen with SelectKBest,
+from `notebooks/final Model.executed.ipynb`.*
+
+**Why the second model, even with lower accuracy:** with 14 % severe cases, a model can look 89 % accurate
+while missing more than half of the severe accidents. Here missing a severe accident costs more than a
+false alarm, so the model was tuned for recall (`scale_pos_weight` by 5-fold cross-validation), and its
+decision threshold (0.67) was picked on out-of-fold training predictions with the F2 score, never on the test set.
+
+**Stack:** pandas, scikit-learn, XGBoost, FastAPI backend, HTML/JS frontend, pytest.
+
 ## 📁 Structure du Projet
 
 ```
@@ -187,7 +211,7 @@ isort backend/
 ## 📊 Dataset Final
 
 - **Lignes** : 55 302 accidents
-- **Colonnes** : 38 features
+- **Colonnes** : 30 features + la cible
 - **Cible** : `grave` (0 = non grave, 1 = grave)
 
 ### Features principales
@@ -206,7 +230,7 @@ isort backend/
 
 ## 📝 Licence
 
-Ce projet utilise des données publiques de l'ONISR (Observatoire National Interministériel de la Sécurité Routière).
+Code sous licence MIT (voir `LICENSE`). Ce projet utilise des données publiques de l'ONISR (Observatoire National Interministériel de la Sécurité Routière).
 
 ## 🔗 Sources
 
